@@ -686,7 +686,7 @@ window.kAnim=function(){kAnim0();if(!me||!me.alive)return;const isK=me.w=='knife
   else if(c=='n'){R.x+=r*.3*rm;const bt=el>.35&&el<1.05?Math.sin((el-.35)/.7*PI):0;R.z+=bt*.5;P.x-=bt*1.1;window.gzo+=bt*1.4}
   else if(c=='l'){R.x+=r*.08*rm;P.y+=Math.sin(T0*60)*r*.08}
   else if(c=='sg'){R.x+=r*.25*rm;const pm=el>.22&&el<.7?Math.sin((el-.22)/.48*PI*2):0;window.gzo+=Math.max(0,pm)*3}}}}
-{const k2=window.kAnim;window.kAnim=function(){if(me&&me.alive&&st=='live'&&!window.stOpen){const dn=!!(me.want&&((bomb.on&&bomb.df>0)||me.act>0));
+{const k2=window.kAnim;window.kAnim=function(){if(me&&me.alive&&st=='live'&&!window.stOpen){const dn=!!(me.want&&((me.team=='CT'&&bomb.on&&bomb.df>0&&Math.hypot(me.x-bomb.x,me.y-bomb.y)<40)||(me.team=='T'&&!bomb.on&&me.act>0)));
   if(dn&&!me._dfp){me._pre=me.w!='knife'?me.w:me._pre;if(me.w!='knife')swp(me,'knife');me.cd=0}
   if(dn&&me.w=='knife'&&me.ins==null&&!mouse.d&&T0-(me.sw||-9)>.5){me.ins=T0;me.insw='knife'}
   if(!dn&&me._dfp&&me._pre){if(me.w=='knife'&&WP[me._pre])swp(me,me._pre);me._pre=null;if(me.ins!=null)me.ins=null}
@@ -737,7 +737,7 @@ function draw(){const now=performance.now(),dt=Math.min(.05,(now-lt3)/1000||0);l
   else{const gl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.7,6.2,18),new THREE.MeshPhongMaterial({color:0x7fb58a,transparent:true,opacity:.5,shininess:120,specular:0xffffff}));add(gl,0,0,0);add(cyl(2.05,2.35,4.6,0xe0701a,30),0,-.6,0).material.emissive=new THREE.Color(0x662200);
    add(new THREE.Mesh(new THREE.CylinderGeometry(1,2.4,1.6,16),new THREE.MeshPhongMaterial({color:0x7fb58a,transparent:true,opacity:.5,shininess:120})),0,3.9,0);add(new THREE.Mesh(new THREE.CylinderGeometry(.95,1,2.6,14),new THREE.MeshPhongMaterial({color:0x7fb58a,transparent:true,opacity:.5,shininess:120})),0,5.9,0);
    add(cyl(1.15,1.0,.5,0x3a3a3a,30),0,7.3,0);const rag=add(new THREE.Mesh(new THREE.ConeGeometry(.9,3.6,8),PH(0xcfc6a8,10)),0,8.6,0);rag.rotation.z=.25;const fl=add(new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),new THREE.MeshBasicMaterial({color:0xffa42a})),0,10.6,0);fl.scale.y=1.7;G.userData.fl=fl}
-  G.position.set(1.4,-.8,-9);G.rotation.set(.35,0,-.25);G.visible=false;gun.add(G);GVS[ty]=G;return G};
+  G.position.set(.7,-.9,-7.4);G.rotation.set(.3,0,-.2);G.visible=false;gun.add(G);GVS[ty]=G;return G};
  const sg1=window.showGun;window.showGun=function(w){sg1(w);const v=me&&me.alive?me:null;for(const t in GVS)GVS[t].visible=false;if(v&&v.gh&&w==v.w){for(const k in GW)GW[k].visible=false;if(typeof GM!='undefined')for(const k in GM)GM[k].visible=false;const G=GVS[v.gh]||mkGV(v.gh);G.visible=true;if(G.userData.fl){G.userData.fl.scale.y=1.5+Math.sin(T0*18)*.35;G.userData.fl.scale.x=1+Math.sin(T0*23)*.15}mf.visible=false}};
  const sw0=window.swp;window.swp=function(p,w){if(p===me&&me.gh)me.gh=null;return sw0(p,w)};
  addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.repeat||!me||!me.alive||st!='live'||window.stOpen)return;if(k!='4'&&k!='q')return;if(((typeof shop!='undefined'&&shop.o)||canBuy())&&k=='4')return;const ks=GK.filter(x=>me.gr&&me.gr[x]>0);if(!ks.length){me.gh=null;return}me.gh=me.sel&&ks.includes(me.sel)?me.sel:ks[0];me.dwt=T0;me.ins=null});
@@ -780,32 +780,32 @@ function draw(){const now=performance.now(),dt=Math.min(.05,(now-lt3)/1000||0);l
   for(let i=0;i<4;i++)part(g,SP(.55),GLd,-1.15+i*.78,.9,-2.0);   // kostki
   for(let i=0;i<4;i++)finger(g,-1.15+i*.78,.1,-1.9,1.5+(i==1?.2:i==3?-.2:0),.7,GL);
   const th=new THREE.Group();th.position.set(-1.8,.2,-.6);th.rotation.set(.1,.35,0);g.add(th);part(th,CY(.62,.55,2.4,9),GL,0,0,-1.2,Math.PI/2);part(th,SP(.56),GL,0,0,-2.4);part(th,CY(.5,.42,1.4,9),GL,0,.1,-3.1,Math.PI/2);part(th,SP(.44),GL,0,.1,-3.8);
-  part(g,CY(1.75,1.95,2.2,14),GLd,0,0,2.7,Math.PI/2);          // mankiet rękawicy
-  part(g,CY(1.5,1.6,1.6,12),SK,0,0,4.3,Math.PI/2);              // nadgarstek
-  part(g,CY(1.9,2.1,6,14),CF,0,-.1,7.8,Math.PI/2);             // rękaw
-  g.userData.fix=1;return g};
+  const fa=new THREE.Group();fa.position.set(0,0,1.9);fa.rotation.x=.55;g.add(fa);
+  part(fa,CY(1.75,1.95,2.2,14),GLd,0,0,.8,Math.PI/2);          // mankiet rękawicy
+  part(fa,CY(1.5,1.6,1.6,12),SK,0,0,2.4,Math.PI/2);             // nadgarstek
+  part(fa,CY(1.9,2.1,7,14),CF,0,0,6.4,Math.PI/2);              // rękaw (opuszczony pod kolbę)
+  g.userData.fa=fa;return g};
  const mkL=()=>{const g=new THREE.Group();
   part(g,BXg(3.2,1.5,4.2),GL,0,-.2,0);part(g,BXg(2.6,.5,1.5),GLd,0,-1,-.4);
-  for(let i=0;i<4;i++){const a=new THREE.Group();a.position.set(-1.7,-.3,1.3-i*1.05);a.rotation.z=-.1;g.add(a);part(a,CY(.5,.46,2.1,9),GL,0,.9,0);part(a,SP(.5),GL,0,2,0);const b=new THREE.Group();b.position.set(0,2,0);b.rotation.z=-1.1;a.add(b);part(b,CY(.46,.4,1.6,9),GL,0,.7,0);part(b,SP(.42),GL,0,1.5,0)}
-  part(g,CY(.6,.55,2.6,9),GL,1.9,.5,-1.4,Math.PI/2,0,-.4);
-  part(g,CY(1.7,1.9,2,14),GLd,-.2,-.2,3.6,Math.PI/2);part(g,CY(1.45,1.55,1.4,12),SK,-.2,-.2,5.1,Math.PI/2);
-  const sl=part(g,CY(1.95,2.15,9,14),CF,-.4,-.3,9.8,Math.PI/2);g.userData.sl=sl;return g};
+  for(let i=0;i<4;i++){const a=new THREE.Group();a.position.set(-2.3,-.3,1.3-i*1.05);a.rotation.z=-.1;g.add(a);part(a,CY(.5,.46,2.1,9),GL,0,.9,0);part(a,SP(.5),GL,0,2,0);const b=new THREE.Group();b.position.set(0,2,0);b.rotation.z=-1.1;a.add(b);part(b,CY(.46,.4,1.6,9),GL,0,.7,0);part(b,SP(.42),GL,0,1.5,0)}
+  part(g,CY(.6,.55,2.6,9),GL,2.1,.5,-1.4,Math.PI/2,0,-.4);
+  const fl=new THREE.Group();fl.position.set(-.2,-.2,2.2);fl.rotation.set(.45,-.25,0);g.add(fl);part(fl,CY(1.7,1.9,2,14),GLd,0,0,.9,Math.PI/2);part(fl,CY(1.45,1.55,1.4,12),SK,0,0,2.5,Math.PI/2);part(fl,CY(1.95,2.15,9,14),CF,0,0,7.2,Math.PI/2);return g};
  // prawa dłoń na broni (jedna, przeniesiona)
  let HR=null;
  const SGN=['nova','xm','mag7','sawed'],cls2=w=>SGN.includes(w)?'sg':w=='zeus'?'p':GC(w);
  const mw1=window.mkW;window.mkW=function(id){const g6=mw1(id);g6.children.forEach(m=>{const c=m.material&&m.material.color&&m.material.color.getHex&&m.material.color.getHex();if(c==0xdeb08a||c==0x2f4f8a)m.visible=false});
   const c=cls2(id);if(id=='knife'||id=='zeus'||g6.userData.noL)return g6;
   const L=mkL(),mz=g6.userData.mz||-20;
-  if(c=='p'){L.position.set(-2,-3.9,3.4);L.rotation.set(.1,.25,.08);L.scale.set(.82,.82,.82)}
-  else{const z0=c=='n'?-13:c=='l'?-14:c=='sg'?-11:-12.5;L.position.set(.2,-3.1,z0);L.rotation.set(.12,0,0)}
+  if(c=='p'){L.position.set(-2.4,-3.7,3.6);L.rotation.set(.1,.2,.05);L.scale.set(.8,.8,.8)}
+  else{const z0=c=='n'?-9.5:c=='l'?-9.5:c=='sg'?-10:-8.5;L.position.set(.2,-2.75,z0);L.rotation.set(.05,0,0)}
   L.userData.isHand=1;g6.add(L);return g6};
- const sg2=window.showGun;window.showGun=function(w){sg2(w);if(typeof hd0!='undefined')hd0.visible=false;
+ const sg2=window.showGun;window.showGun=function(w){sg2(w);if(typeof hd0!='undefined')hd0.visible=false;if(typeof arm!='undefined')arm.visible=false;
   if(!HR){HR=mkR();gun.add(HR)}const v=me&&me.alive?me:(typeof specT!='undefined'&&specT?specT:me);if(!v)return;const c=cls2(w),held=!!v.gh,kn=w=='knife';
   const t=v.team=='T';GL.color.setHex(t?0x6e5a3a:0x24282e);GLd.color.setHex(t?0x4c3e27:0x15181c);CF.color.setHex(t?0x8a6a3a:0x2f4f8a);
   HR.visible=true;
-  if(held)HR.position.set(.4,-3,-3.6),HR.rotation.set(.35,.2,0),HR.scale.set(.9,.9,.9);
-  else if(kn)HR.position.set(.2,-.5,3.8),HR.rotation.set(.25,0,0),HR.scale.set(.7,.7,.7);
-  else{HR.scale.set(1,1,1);if(c=='p')HR.position.set(-.2,-3.4,3.1),HR.rotation.set(.2,0,0);else if(c=='n'||c=='l')HR.position.set(-.2,-3.6,3.2),HR.rotation.set(.22,0,0);else HR.position.set(-.2,-3.5,3.1),HR.rotation.set(.22,0,0)}
+  if(held)HR.position.set(.2,-3.9,-3),HR.rotation.set(.3,.1,0),HR.scale.set(.9,.9,.9);
+  else if(kn)HR.position.set(0,-1.25,4.4),HR.rotation.set(.15,0,0),HR.scale.set(.7,.7,.7);
+  else{HR.scale.set(1,1,1);if(c=='p')HR.position.set(-.2,-3.2,4.9),HR.rotation.set(.15,0,0);else HR.position.set(-.2,-3.6,3.6),HR.rotation.set(.12,0,0)}
   for(const k in GW){const g6=GW[k];g6.children.forEach(m=>{if(m.userData.isHand)m.visible=!held&&k==w})}
   }}
 </script></body></html>

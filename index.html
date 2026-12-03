@@ -682,6 +682,11 @@ window.kAnim=function(){kAnim0();if(!me||!me.alive)return;const isK=me.w=='knife
   else if(c=='n'){R.x+=r*.3*rm;const bt=el>.35&&el<1.05?Math.sin((el-.35)/.7*PI):0;R.z+=bt*.5;P.x-=bt*1.1;window.gzo+=bt*1.4}
   else if(c=='l'){R.x+=r*.08*rm;P.y+=Math.sin(T0*60)*r*.08}
   else if(c=='sg'){R.x+=r*.25*rm;const pm=el>.22&&el<.7?Math.sin((el-.22)/.48*PI*2):0;window.gzo+=Math.max(0,pm)*3}}}}
+{const k2=window.kAnim;window.kAnim=function(){if(me&&me.alive&&st=='live'&&!window.stOpen){const dn=!!(me.want&&((bomb.on&&bomb.df>0)||me.act>0));
+  if(dn&&!me._dfp){me._pre=me.w!='knife'?me.w:me._pre;if(me.w!='knife')swp(me,'knife');me.cd=0}
+  if(dn&&me.w=='knife'&&me.ins==null&&!mouse.d&&T0-(me.sw||-9)>.5){me.ins=T0;me.insw='knife'}
+  if(!dn&&me._dfp&&me._pre){if(me.w=='knife'&&WP[me._pre])swp(me,me._pre);me._pre=null;if(me.ins!=null)me.ins=null}
+  me._dfp=dn}k2()}}
 
 wd.addEventListener('mousedown',e=>{if(e.button==2&&me&&me.alive&&me.w=='knife'&&me.cd<=0&&st=='live'&&!window.stOpen){me.stab=1;shoot(me);me.stab=0}});
 function draw(){const now=performance.now(),dt=Math.min(.05,(now-lt3)/1000||0);lt3=now;g.clearRect(0,0,W,H);

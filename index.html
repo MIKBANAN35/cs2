@@ -1,4 +1,3 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html><html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Counter-Strike 2D</title>
 <style>
 :root{--bg:#e9e6df;--fg:#1d1d1b;--card:#fff;--ac:#c7761a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1083,7 +1082,7 @@ addEventListener('keydown',e=>{if(e.target&&(e.target.type=='text'||e.target.tag
   if(!code){say('Wpisz kod serwera otrzymany od admina.');return}if(inp)inp.value=code;
   const db=await mpDB();
   if(db&&!/^srv[1-6]$/.test(code)){try{if(gen===true)await db.doc('rooms/'+code).set({t:Date.now(),by:String(CFG.nick||'admin').slice(0,16)});else{const s0=await db.doc('rooms/'+code).get();if(!s0.exists){if(/^srv[1-6]$/.test(code))await db.doc('rooms/'+code).set({t:Date.now(),by:'publiczny'});else{say('Nie ma takiego serwera. Poproś admina o kod.');return}}}}catch(e){if(gen===true){say('Nie udało się zapisać serwera (brak uprawnień do zapisu).');return}}}
-  let nr=null;try{nr=await room.join('cs-'+code+'-'+(CFG.map|0))}catch(e){say(room===window.MQT?'Brak połączenia z serwerem gier. Multiplayer bez Claude działa po otwarciu gry z własnej strony (https) – nie z podglądu w Claude. W Claude wymaga zalogowania i udostępnienia gry.':'Nie udało się dołączyć do serwera ('+(e&&e.code||'błąd')+').');return}
+  let nr=null;try{nr=await room.join('cs-'+code+'-'+(CFG.map|0))}catch(e){say(room===window.MQT?'Brak połączenia z serwerem gier (próbowano: '+((e&&e.tried)||[]).join(', ')+'). Multiplayer bez Claude działa po otwarciu gry z własnej strony (https), nie z podglądu w Claude. Sprawdź internet / blokadę WebSocket (firewall, szkolna sieć, VPN).':'Nie udało się dołączyć do serwera ('+(e&&e.code||'błąd')+').');return}
   nr=mpShim(nr);
   await new Promise(r=>setTimeout(r,1400));
   const ps0=nr.peers().filter(x=>!x.isMe&&x.presence&&x.presence.tm),nct=ps0.filter(x=>x.presence.tm=='CT').length,nt=ps0.filter(x=>x.presence.tm=='T').length;
@@ -1099,7 +1098,7 @@ addEventListener('keydown',e=>{if(e.target&&(e.target.type=='text'||e.target.tag
   nr.on('kill',m=>{try{const d=m.data;if(!MPS.on||!d)return;const v=m.isMe?me:MPS.ents.get(m.peer);if(!v)return;const k=d.by===MPS.me?me:MPS.ents.get(d.by),w=String(d.w||'').slice(0,20);
     if(k===me&&v!==me){me.kills=(me.kills||0)+1;me.rk=(me.rk||0)+1;me.money=Math.min(16000,me.money+300);kmsg={at:T0,v,hs:0,w,bd:0,sk:0}}
     if(v!==me){v.alive=0;v.hp=0}feed.push({t:5,s:'',k:k||v,v,w,bd:false,sk:false})}catch(e){}});
-  say('Połączono: serwer "'+code+'", drużyna '+MPS.team+'. Podaj kolegom ten kod (max 5 osób na drużynę).')}
+  say('Połączono: serwer "'+code+'", drużyna '+MPS.team+'. Podaj kolegom ten kod (max 5 osób na drużynę).'+(window.MQT&&room===window.MQT&&MQT.hosts?' [połączono z: '+MQT.hosts.join(', ')+']':''))}
  
 window.mpStart=mpStart;window.mpGen=()=>mpStart(true);document.getElementById('mpb').onclick=()=>{mpStart()};
  {const gb=document.createElement('button');gb.textContent='Generuj kod serwera 5v5 (admin)';gb.style.cssText='margin-left:6px;display:none';gb.onclick=()=>mpStart(true);try{document.getElementById('mpb').parentNode.insertBefore(gb,document.getElementById('mps'));setInterval(()=>{gb.style.display=CFG.adm?'inline-block':'none'},500)}catch(e){}
@@ -1343,33 +1342,37 @@ window.mpStart=mpStart;window.mpGen=()=>mpStart(true);document.getElementById('m
  const sgK=window.showGun;window.showGun=function(w){if(w=='knife'&&typeof GW!='undefined'){const t=curT();if(GW.knife&&GW.knife.userData.kt!==t){gun.remove(GW.knife);delete GW.knife}if(!GW.knife){const k=t=='bfly'?mwPrev('knife'):build(t);k.userData.kt=t;GW.knife=k;gun.add(k)}}sgK(w)};
  const kA=window.kAnim;window.kAnim=function(){kA();try{if(me&&me.alive&&me.w=='knife'&&typeof GW!='undefined'&&GW.knife&&GW.knife.userData.kt!==curT())showGun('knife')}catch(e){}};
 }
-/* ===== MULTIPLAYER BEZ KONTA CLAUDE: publiczny broker MQTT przez WebSocket (działa na własnym hostingu strony, nie w podglądzie Claude) ===== */
-{const URLS=()=>window.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/'],TE=new TextEncoder(),TD=new TextDecoder(),PRE='cs3dmikbanan/v1/';
+/* ===== MULTIPLAYER BEZ KONTA CLAUDE: publiczne brokery MQTT przez WebSocket – łączy się z kilkoma naraz, żeby koledzy zawsze się spotkali ===== */
+{const URLS=()=>window.MQ_URLS||['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081/','wss://mqtt.eclipseprojects.io:443/mqtt'],TE=new TextEncoder(),TD=new TextDecoder(),PRE='cs3dmikbanan/v1/';
  const u16=n=>[n>>8&255,n&255],str=s=>{const b=TE.encode(s);return[...u16(b.length),...b]},rl=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o},pkt=(h,body)=>Uint8Array.from([h,...rl(body.length),...body]);
- function connect(will){return new Promise((res,rej)=>{const urls=URLS();let i=0;const next=()=>{if(i>=urls.length)return rej({code:'brak_polaczenia'});let ws;try{ws=new WebSocket(urls[i++],'mqtt')}catch(e){return next()}ws.binaryType='arraybuffer';let done=0,buf=new Uint8Array(0);
-   const to=setTimeout(()=>{if(!done){done=1;try{ws.close()}catch(e){}next()}},7000),cid='cs3d_'+Math.random().toString(36).slice(2,10);
-   const C={ws,onmsg:null,onclose:null,closed:0,
-    sub:t=>ws.send(pkt(0x82,[0,1,...str(t),0])),pub:(t,s)=>{if(ws.readyState==1)ws.send(pkt(0x30,[...str(t),...TE.encode(s)]))},
+ const host=u=>{try{return new URL(u.replace(/^ws/,'http')).host}catch(e){return u}};
+ function one(url,will){return new Promise((res,rej)=>{let ws;try{ws=new WebSocket(url,'mqtt')}catch(e){return rej(e)}ws.binaryType='arraybuffer';let done=0,buf=new Uint8Array(0);
+   const to=setTimeout(()=>{if(!done){done=1;try{ws.close()}catch(e){}rej(new Error('timeout'))}},8000),cid='cs3d_'+Math.random().toString(36).slice(2,10);
+   const C={ws,url,host:host(url),onmsg:null,onclose:null,closed:0,
+    sub:t=>{if(ws.readyState==1)ws.send(pkt(0x82,[0,1,...str(t),0]))},pub:(t,s)=>{if(ws.readyState==1)ws.send(pkt(0x30,[...str(t),...TE.encode(s)]))},
     close:()=>{C.closed=1;clearInterval(pi);try{ws.close()}catch(e){}}};
    const pi=setInterval(()=>{if(ws.readyState==1)ws.send(Uint8Array.from([0xC0,0]))},20000);
    ws.onopen=()=>{const wm=TE.encode(will.m);ws.send(pkt(0x10,[...str('MQTT'),4,0x06,...u16(45),...str(cid),...str(will.t),...u16(wm.length),...wm]))};
    ws.onerror=()=>{};
-   ws.onclose=()=>{clearTimeout(to);clearInterval(pi);if(!done){done=1;next()}else{C.closed=1;if(C.onclose)C.onclose()}};
+   ws.onclose=()=>{clearTimeout(to);clearInterval(pi);if(!done){done=1;rej(new Error('closed'))}else{C.closed=1;if(C.onclose)C.onclose(C)}};
    ws.onmessage=e=>{const d=new Uint8Array(e.data),nb=new Uint8Array(buf.length+d.length);nb.set(buf);nb.set(d,buf.length);buf=nb;
     for(;;){if(buf.length<2)break;let n=0,m=1,j=1,b;do{if(j>=buf.length||j>4){b=-1;break}b=buf[j++];n+=(b&127)*m;m*=128}while(b&128);if(b==-1)break;if(buf.length<j+n)break;const ty=buf[0]>>4,fl=buf[0]&15,body=buf.subarray(j,j+n);buf=buf.slice(j+n);
-     if(ty==2){if(body[1]===0&&!done){done=1;clearTimeout(to);res(C)}else if(!done){done=1;clearTimeout(to);try{ws.close()}catch(e){}next()}}
-     else if(ty==3){const tl=body[0]<<8|body[1],tp=TD.decode(body.subarray(2,2+tl));let o=2+tl;if(fl>>1&3)o+=2;if(C.onmsg)C.onmsg(tp,TD.decode(body.subarray(o)))}}};};next()})}
- const MQT=window.MQT={async join(name){const base=PRE+name+'/',my=Math.random().toString(36).slice(2,10),C=await connect({t:base+my,m:'{"bye":1}'});
-   const P=new Map(),cbs=[];let cur={},last=0,dirty=0,gone=0,ft=0;const fire=()=>{const l=pl();cbs.forEach(f=>{try{f({peers:l,joined:[],left:[],updated:[]})}catch(e){}})};
+     if(ty==2){if(body[1]===0&&!done){done=1;clearTimeout(to);res(C)}else if(!done){done=1;clearTimeout(to);try{ws.close()}catch(e){}rej(new Error('connack'))}}
+     else if(ty==3){const tl=body[0]<<8|body[1],tp=TD.decode(body.subarray(2,2+tl));let o=2+tl;if(fl>>1&3)o+=2;if(C.onmsg)C.onmsg(tp,TD.decode(body.subarray(o)),C)}}}})}
+ // łączy ze wszystkimi brokerami naraz; zwraca wszystkie, które odpowiedziały (min. 1)
+ function connectAll(will){return new Promise((res,rej)=>{const urls=URLS(),ok=[],bad=[];let n=0,first=0,fin=0;const finish=()=>{if(fin)return;fin=1;ok.length?res(ok):rej({code:'brak_polaczenia',tried:bad})};
+   urls.forEach(u=>{one(u,will).then(C=>{ok.push(C);if(!first){first=setTimeout(finish,2500)}if(++n>=urls.length){clearTimeout(first);finish()}}).catch(e=>{bad.push(host(u));if(++n>=urls.length){clearTimeout(first);finish()}})})})}
+ const MQT=window.MQT={async join(name){const base=PRE+name+'/',my=Math.random().toString(36).slice(2,10),Cs=await connectAll({t:base+my,m:'{"bye":1}'});
+   MQT.hosts=Cs.map(c=>c.host);const P=new Map(),cbs=[];let cur={},last=0,dirty=0,gone=0,ft=0;const fire=()=>{const l=pl();cbs.forEach(f=>{try{f({peers:l,joined:[],left:[],updated:[]})}catch(e){}})};
    const pl=()=>{const a=[{peer:my,by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:cur}];P.forEach((v,k)=>a.push({peer:k,by:null,isMe:false,sameTab:false,kind:'viewer',guest:false,presence:v.p}));return a};
-   const send=()=>{last=Date.now();dirty=0;C.pub(base+my,JSON.stringify(cur))};
-   C.onmsg=(tp,pay)=>{if(tp.indexOf(base)!==0)return;const id=tp.slice(base.length);if(id==my)return;let o;try{o=JSON.parse(pay)}catch(e){return}if(o&&o.bye){if(P.delete(id))fire()}else{P.set(id,{p:o||{},t:Date.now()});if(!ft){ft=1;setTimeout(()=>{ft=0;fire()},40)}}};
-   C.onclose=()=>{if(!gone){gone=1;try{if(window.feed)feed.push({t:6,s:'Rozłączono z serwerem gier'})}catch(e){}}};
-   C.sub(base+'+');const iv=setInterval(()=>{const n=Date.now();if(dirty&&n-last>=90)send();else if(n-last>1000)send();let ch=0;P.forEach((v,k)=>{if(n-v.t>6000){P.delete(k);ch=1}});if(ch)fire()},100);
+   const pub=s=>{for(const C of Cs)if(!C.closed)C.pub(base+my,s)},send=()=>{last=Date.now();dirty=0;pub(JSON.stringify(cur))};
+   const onm=(tp,pay)=>{if(tp.indexOf(base)!==0)return;const id=tp.slice(base.length);if(id==my)return;let o;try{o=JSON.parse(pay)}catch(e){return}if(o&&o.bye){if(P.delete(id))fire()}else{P.set(id,{p:o||{},t:Date.now()});if(!ft){ft=1;setTimeout(()=>{ft=0;fire()},40)}}};
+   for(const C of Cs){C.onmsg=onm;C.sub(base+'+');C.onclose=()=>{if(!gone&&Cs.every(x=>x.closed)){gone=1;try{if(window.feed)feed.push({t:6,s:'Rozłączono z serwerem gier'})}catch(e){}}}}
+   const iv=setInterval(()=>{const n=Date.now();if(dirty&&n-last>=90)send();else if(n-last>1000)send();let ch=0;P.forEach((v,k)=>{if(n-v.t>6000){P.delete(k);ch=1}});if(ch)fire()},100);
    send();setTimeout(fire,60);
    return{name,peers:()=>pl(),onPeers:f=>{cbs.push(f);return()=>{const i=cbs.indexOf(f);if(i>=0)cbs.splice(i,1)}},on:()=>()=>{},emit:()=>Promise.resolve(),
-    presence:p=>{cur=Object.assign(cur,p);if(Date.now()-last>=90)send();else dirty=1;return Promise.resolve()},connected:()=>!C.closed,
-    leave:()=>{gone=1;clearInterval(iv);try{C.pub(base+my,'{"bye":1}')}catch(e){}setTimeout(()=>C.close(),150);return Promise.resolve()}}}}}
+    presence:p=>{cur=Object.assign(cur,p);if(Date.now()-last>=90)send();else dirty=1;return Promise.resolve()},connected:()=>Cs.some(c=>!c.closed),
+    leave:()=>{gone=1;clearInterval(iv);try{pub('{"bye":1}')}catch(e){}setTimeout(()=>Cs.forEach(c=>c.close()),150);return Promise.resolve()}}}}}
 
 /* ===== ANIMACJE NOŻY (jak w CS2): wyciąganie, cięcie/dźgnięcie i inspekcja dla każdego typu noża ===== */
 {const PI=Math.PI,sm=x=>x*x*(3-2*x),cl=x=>Math.max(0,Math.min(1,x)),eob=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
@@ -1391,5 +1394,3 @@ window.mpStart=mpStart;window.mpGen=()=>mpStart(true);document.getElementById('m
   if(th)rotAbout(g6,th,pv);else{g6.rotation.set(0,0,0);g6.position.set(0,0,0)}}}
 
 </script></body></html>
-
-</body></html>
